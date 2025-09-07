@@ -1,0 +1,46 @@
+@startuml C4_Context_Warmhouse
+!include samples/C4.puml
+!include samples/C4_Context.puml
+!include samples/C4_Component.puml
+
+title "Система управления умным домом компании "Теплый дом""
+
+Person(user, "Пользователь")
+Person(administrator, "Администратор")
+System_Boundary(c1, "Система управления умным домом") {
+ Container(user_management, "Управление пользователями", "Java, Spring")
+ Container(subscription_management, "Управление подписками", "Java, Spring")
+ Container(house_management, "Управление домом", "Java, Spring")
+ Container(sensor_monitor, "Отслеживание датчиков", "Java, Spring")
+ ContainerDb(user_database, "Users Database", "PostgreSQL")
+ ContainerDb(subscription_database, "Subscriptions Database", "PostgreSQL")
+ ContainerDb(house_database, "House Database", "PostgreSQL")
+ ContainerDb(sensor_monitor_database, "Monitor Database", "Clickhouse")
+}
+Container(smart_house_module, "Модуль умного дома", "")
+System_Ext(email, "Email server")
+System_Ext(processing, "Bank Processing System")
+
+Rel_D(user, user_management, "Используя", "HTTPS")
+Rel_D(user, subscription_management, "Используя", "HTTPS")
+Rel_D(user, house_management, "Используя", "HTTPS")
+Rel_D(subscription_management, processing, "Проведение оплаты")
+
+Rel_D(administrator, subscription_management, "Используя", "HTTPS")
+
+Rel(sensor_monitor, smart_house_module, "Используя", "HTTPS")
+Rel(smart_house_module, sensor_monitor, "Используя", "HTTPS")
+Rel(house_management, user_management, "Используя", "HTTPS")
+Rel(subscription_management, user_management, "Используя", "HTTPS")
+
+Rel(house_management, sensor_monitor, "Используя", "HTTPS")
+
+Rel_D(user_management, user_database, "", "Reads/Writes")
+Rel_D(subscription_management, subscription_database, "", "Reads/Writes")
+Rel_D(house_management, house_database, "", "Reads/Writes")
+Rel_D(sensor_monitor, sensor_monitor_database, "", "Reads/Writes")
+
+Rel_U(email, user, "Отправляет email")
+Rel_L(user_management, email, "Отправка email с помощью")
+Rel_L(subscription_management, email, "Отправка email с помощью")
+@enduml

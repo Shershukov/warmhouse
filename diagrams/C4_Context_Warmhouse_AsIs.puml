@@ -1,0 +1,14 @@
+@startuml C4_Context_Warmhouse
+!include samples/C4.puml
+!include samples/C4_Context.puml
+!include samples/C4_Component.puml
+
+title "Текущая архитектура приложения "Теплый дом""
+
+Person(user, "Пользователь")
+Container(web_app, "Warm House", "Go, PostgreSQL", "Управление отоплением")
+Container(warm_module, "Warm Module", "", "Модуль отопления. Реле и датчик")
+
+Rel_D(user,  web_app, "Используя", "HTTPS")
+Rel_R(web_app, warm_module, "Используя", "HTTPS")
+@enduml
