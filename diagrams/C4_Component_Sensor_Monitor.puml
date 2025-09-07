@@ -1,0 +1,40 @@
+@startuml C4_Container_Warmhouse
+!include samples/C4.puml
+!include samples/C4_Context.puml
+!include samples/C4_Component.puml
+
+title "Диаграмма микросервиса "Управление пользователями""
+
+Container(web_admin, "Веб-интерфейс административной панели", "JavaScript")
+Component(kafka_component, "Kafka")
+System_Boundary(common, "") {
+    System_Boundary(c1, "Микросервис отслеживания датчиков") {
+        Component(sensor_service, "Сервис датчиков", "Java, Spring")
+        ContainerDb(sensor_database, "Sensor Database", "Clickhouse")
+    }
+    System_Boundary(c2, "Микросервис аналитики") {
+        Component(report_controller, "Контроллер отчетов", "Java, Spring")
+        Component(report_service, "Сервис отчетов", "Java, Spring")
+        ContainerDb(report_database, "Report Database", "Clickhouse")
+    }
+    System_Boundary(c3, "Микросервис логирования ошибок") {
+        Component(error_logger, "Логирование ошибок", "Java, Spring")
+        ContainerDb(error_database, "Error Database", "Clickhouse")
+    }
+}
+Container(smart_house_module, "Модуль умного дома", "")
+
+Rel_R(sensor_service, smart_house_module, "AsyncApi")
+Rel(sensor_service, sensor_database, "Reads/Writes")
+Rel(sensor_service, kafka_component, "Writes")
+
+Rel(web_admin, report_controller, "Использует")
+Rel(report_controller, report_service, "Использует")
+Rel(report_service, report_database, "Reads/Writes")
+Rel(kafka_component, report_service, "Reads")
+
+
+Rel(kafka_component, error_logger, "Reads")
+Rel(error_logger, error_database, "Reads/Writes")
+
+@enduml

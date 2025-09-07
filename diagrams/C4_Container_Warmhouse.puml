@@ -30,8 +30,7 @@ Rel_D(administrator, subscription_management, "Используя", "HTTPS")
 
 Rel(sensor_monitor, smart_house_module, "Используя", "HTTPS")
 Rel(smart_house_module, sensor_monitor, "Используя", "HTTPS")
-Rel(house_management, user_management, "Используя", "HTTPS")
-Rel(subscription_management, user_management, "Используя", "HTTPS")
+Rel(house_management, user_management, "Используя", "HTTPS,Kafka")
 
 Rel(house_management, sensor_monitor, "Используя", "HTTPS")
 
@@ -42,5 +41,5 @@ Rel_D(sensor_monitor, sensor_monitor_database, "", "Reads/Writes")
 
 Rel_U(email, user, "Отправляет email")
 Rel_L(user_management, email, "Отправка email с помощью")
-Rel_L(subscription_management, email, "Отправка email с помощью")
+Rel_L(subscription_management, user_management, "Используя", "Kafka,HTTPS")
 @enduml

@@ -1,0 +1,49 @@
+@startuml C4_Container_Warmhouse
+!include samples/C4.puml
+!include samples/C4_Context.puml
+!include samples/C4_Component.puml
+
+title "Диаграмма микросервиса "Управление пользователями""
+
+Container(web, "Веб-интерфейс", "JavaScript, React")
+Container(mobile, "Мобильное приложение", "Swift / Kotlin")
+Container(web_admin, "Веб-интерфейс административной панели", "JavaScript")
+    Component(kafka_component, "Kafka")
+System_Boundary(common, "") {
+    System_Boundary(subscription_microservice, "Сервис подписок") {
+        Component(tariff_controller, "Контроллер тарифов", "Java, Spring")
+        Component(tariff_service, "Сервис тарифов", "Java, Spring")
+        Component(payment_controller, "Контроллер оплаты", "Java, Spring")
+        Component(payment_service, "Сервис оплаты", "Java, Spring")
+        Component(email_component, "Компонент E-mail", "Java, Spring")
+        ContainerDb(subscription_database, "Subscriptions Database", "PostgreSQL")
+    }
+    System_Boundary(logger_microservice, "Сервис логирования транзакций") {
+        Component(transaction_logging, "Логирование транзакций", "Java, Spring")
+        ContainerDb(log_database, "Logs Database", "Clickhouse")
+    }
+}
+System_Ext(email, "Email server")
+System_Ext(processing, "Bank Processing System")
+
+Rel(tariff_controller, tariff_service, "Использует")
+Rel(tariff_service, subscription_database, "Reads/Writes")
+Rel(payment_controller, payment_service, "Использует")
+Rel(payment_service, subscription_database, "Reads/Writes")
+Rel(payment_service, processing, "API")
+
+Rel_R(payment_controller, kafka_component, "Writes")
+Rel_L(kafka_component, transaction_logging, "Reads")
+Rel_L(kafka_component, email_component, "Reads")
+
+Rel(transaction_logging, log_database, "Reads/Writes")
+
+Rel_D(email_component, email, "API")
+
+Rel_D(web, tariff_controller, "API")
+Rel_D(web_admin, tariff_controller, "API")
+Rel_D(web, payment_controller, "API")
+Rel_D(mobile, tariff_controller, "API")
+Rel_D(mobile, payment_controller, "API")
+
+@enduml
