@@ -41,6 +41,7 @@ class HouseRepository {
 class Module {
   -id: Long
   -name: String
+  -serialNumber: String
   -type: String
   -status: String
   -relayId: String
