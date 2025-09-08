@@ -1,0 +1,63 @@
+asyncapi: 2.6.0
+info:
+  title: Управление умным домом
+  version: 1.0.0
+  description: Асинхронное API для получения данных с датчиков. Данные получаем в реальном времени по MQTT.
+
+channels:
+  sensor/{sensorId}/value:
+    description: Данные с конкретного датчика
+    subscribe:
+      summary: Подписка на данные с датчика
+      description: Получение данных в реальном времени
+      message:
+        $ref: '#/components/messages/SensorValueModel'
+
+    parameters:
+      sensorId:
+        $ref: '#/components/parameters/SensorId'
+
+components:
+  messages:
+    SensorValueModel:
+      name: SensorValueModel
+      title: Данные датчика
+      summary: Данные, отправленные датчиком
+      payload:
+        $ref: '#/components/schemas/SensorValueModelPayload'
+      contentType: application/json
+
+  schemas:
+    SensorValueModelPayload:
+      type: object
+      required:
+        - sensorId
+        - value
+        - valueType
+      properties:
+        sensorId:
+          type: string
+          example: "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+          description: Уникальный UUID датчика
+        valueType:
+          type: string
+          enum: [temperature, light]
+          description: Тип данных
+        value:
+          type: string
+          description: Значение измерения
+          examples:
+            - 23.5
+            - "off"
+
+  parameters:
+    SensorId:
+      description: Уникальный идентификатор датчика
+      schema:
+        type: string
+        pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i'
+
+  securitySchemes:
+    mqttUserPassword:
+      type: userPassword
+      description: Аутентификация по логину и паролю для MQTT

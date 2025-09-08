@@ -1,0 +1,65 @@
+openapi: "3.1.0"
+info:
+  title: API микросервиса "Подписки"
+  version: 1.0.0
+  description: REST API для управления подписками пользователя.
+
+
+paths:
+  /subscriptions:
+    get:
+      summary: Получить подписки пользователя
+      operationId: getUserSubscriptions
+      responses:
+        '200':
+          description: Подписки найдены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionListDto'
+        '500':
+          description: Ошибка обработки запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    SubscriptionListDto:
+      type: object
+      properties:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionDto'
+          description: Список подписок
+
+    SubscriptionDto:
+      type: object
+      properties:
+        tariffName:
+          type: string
+          example: "Всё включено"
+        moduleCountSupports:
+          type: integer
+          example: 6
+        expiredDate:
+          type: string
+          format: date
+          example: "2025-12-31"
+        payedFlag:
+          type: boolean
+          example: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 404
+        message:
+          type: string
+          example: "Ошибка обработки запроса"
+        details:
+          type: string
+          example: "Ошибка 1234. При повторном появлении ошибки обратитесь в техническую поддержку"

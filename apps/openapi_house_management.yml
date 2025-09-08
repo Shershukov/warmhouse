@@ -1,0 +1,180 @@
+openapi: 3.0.3
+info:
+  title: API микросервиса "Дома и модули"
+  version: 1.0.0
+  description: REST API для управления домами и модулями умного дома.
+
+paths:
+  /houses/{id}:
+    get:
+      summary: Получить дом по ID
+      operationId: getHouseById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: Уникальный идентификатор дома
+      responses:
+        '200':
+          description: Дом найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseDto'
+        '404':
+          description: Дом не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Ошибка обработки запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Обновить информацию о доме
+      operationId: updateHouse
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: Уникальный идентификатор дома
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HouseDto'
+      responses:
+        '200':
+          description: Информация о дом успешно обновлена
+        '400':
+          description: Некорректные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Дом не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Ошибка обработки запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /houses:
+    post:
+      summary: Создать новый дом
+      operationId: createHouse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HouseDto'
+      responses:
+        '201':
+          description: Дом успешно создан
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: URL созданного ресурса
+        '400':
+          description: Некорректные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Ошибка обработки запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    HouseDto:
+      type: object
+      required:
+        - name
+        - address
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Уникальный идентификатор дома
+        name:
+          type: string
+          example: "Мой дом"
+          description: Название дома
+        address:
+          type: string
+          example: "деревня Новая, ул. Старая, д. 1"
+          description: Полный адрес
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleDto'
+          description: Список модулей в доме
+
+    ModuleDto:
+      type: object
+      required:
+        - name
+        - type
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          example: "Свет в гостиной"
+        serialNumber:
+          type: string
+          example: "SN123456789"
+        type:
+          type: string
+          enum: [heating, light]
+          example: "light"
+        status:
+          type: string
+          enum: [on, off, error]
+          example: "on"
+        relayId:
+          type: string
+          example: "bdd66dbb-e002-4375-8e69-9568da15c834"
+          pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i'
+        sensorId:
+          type: string
+          example: "cf018de9-361e-45ac-b28b-9147bbbea8e0"
+          pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i'
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 404
+        message:
+          type: string
+          example: "Ресурс не найден"
+        details:
+          type: string
+          example: "Дом с id=123 не найден"

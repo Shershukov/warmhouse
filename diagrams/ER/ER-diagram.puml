@@ -43,6 +43,7 @@ entity "Sensor_Telemetry" as sensor_telemetry {
   --
   sensor_id : BIGINT <<FK>>
   value : VARCHAR(20)
+  value_type: VARCHAR(20)
   value_date : DATETIME
 }
 

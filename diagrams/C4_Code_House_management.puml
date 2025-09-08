@@ -54,7 +54,7 @@ class ModuleService {
   +updateModule(moduleDto: ModuleDto): Long
   +findModuleById(id: Long): Module
   +deleteModule(id: Long): void
-  +getSensorValue(sensorId: Long): String
+  +getSensorValue(sensorId: Long): SensorValueModel
   +switchModule(id: Long, switchValue SwitchValue): SwitchResultDto
 }
 
