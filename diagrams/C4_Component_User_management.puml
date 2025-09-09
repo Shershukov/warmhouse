@@ -1,0 +1,46 @@
+@startuml C4_Container_Warmhouse
+!include samples/C4.puml
+!include samples/C4_Context.puml
+!include samples/C4_Component.puml
+
+title "Диаграмма микросервиса "Управление пользователями""
+
+Container(web, "Веб-интерфейс", "JavaScript, React")
+Container(mobile, "Мобильное приложение", "Swift / Kotlin")
+System_Boundary(user_service, "Микросервис пользователей") {
+    Component(sign_in_controller, "Контроллер Входа", "Java, Spring")
+    Component(reset_password_controller, "Контроллер сброса пароля", "Java, Spring")
+    Component(registration_controller, "Контроллер регистрации", "Java, Spring")
+    Component(account_controller, "Контроллер профиля", "Java, Spring")
+    Component(security_component, "Компонент безопасности", "Java, Spring")
+    Component(email_component, "Компонент E-mail", "Java, Spring")
+    Component(kafka_component, "Kafka", "Java, Spring")
+    ContainerDb(user_database, "Users Database", "PostgreSQL")
+}
+System_Ext(email, "Email server")
+
+Rel(sign_in_controller, security_component, "Использует")
+Rel(reset_password_controller, security_component, "Использует")
+Rel(reset_password_controller, security_component, "Использует")
+Rel(registration_controller, security_component, "Использует")
+Rel(account_controller, user_database, "Reads/Writes")
+
+Rel(reset_password_controller, kafka_component, "Использует")
+Rel(registration_controller, kafka_component, "Использует")
+Rel(account_controller, kafka_component, "Использует")
+Rel(kafka_component, email_component, "Использует")
+
+Rel(security_component, user_database, "Reads/Writes")
+
+Rel_D(email_component, email, "Использует")
+
+Rel_D(web, sign_in_controller, "API")
+Rel_D(web, reset_password_controller, "API")
+Rel_D(web, registration_controller, "API")
+Rel_D(web, account_controller, "API")
+Rel_D(mobile, sign_in_controller, "API")
+Rel_D(mobile, reset_password_controller, "API")
+Rel_D(mobile, registration_controller, "API")
+Rel_D(mobile, account_controller, "API")
+
+@enduml

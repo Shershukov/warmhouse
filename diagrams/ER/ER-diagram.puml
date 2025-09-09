@@ -1,0 +1,75 @@
+@startuml
+
+entity "User" as user {
+  *id : BIGINT <<PK>>
+  --
+  login : VARCHAR(50)
+  password_hash : VARCHAR(255)
+  first_name : VARCHAR(100)
+  last_name : VARCHAR(100)
+  email : VARCHAR(100)
+  email_subscription_flag : BOOLEAN
+}
+
+entity "House" as house {
+  *id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  full_address : TEXT
+  alias : VARCHAR(50)
+}
+
+entity "Module" as module {
+  *id : BIGINT <<PK>>
+  --
+  house_id : BIGINT <<FK>>
+  module_type_id : BIGINT <<FK>>
+  name : VARCHAR(50)
+  serial_number : VARCHAR(36)
+  status : VARCHAR(20)
+  relay_id : VARCHAR(36)
+  sensor_id : VARCHAR(36)
+}
+
+entity "Module_type" as module_type {
+  *id : BIGINT <<PK>>
+  --
+  type : VARCHAR(50)
+  description : VARCHAR(255)
+}
+
+entity "Sensor_Telemetry" as sensor_telemetry {
+  *id : BIGINT <<PK>>
+  --
+  sensor_id : BIGINT <<FK>>
+  value : VARCHAR(20)
+  value_type: VARCHAR(20)
+  value_date : DATETIME
+}
+
+entity "Tariff" as tariff {
+  *id : BIGINT <<PK>>
+  --
+  name : VARCHAR(50)
+  description : TEXT
+  month_price : DOUBLE
+  module_count_supports: INT
+  discount_percent: DOUBLE
+}
+
+entity "Subscription" as subscription {
+  *id : BIGINT <<PK>>
+  --
+  tariff_id : BIGINT
+  user_id : BIGINT
+  expire_date : DATETIME
+  payed_flag: BOOLEAN
+}
+
+user ||--o{ house
+house ||--o{ module
+module }o--|| module_type
+module }o--o{ sensor_telemetry
+user ||--o{ subscription
+tariff }o--o{ subscription
+@enduml

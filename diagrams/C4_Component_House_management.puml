@@ -1,0 +1,60 @@
+@startuml C4_Container_Warmhouse
+!include samples/C4.puml
+!include samples/C4_Context.puml
+!include samples/C4_Component.puml
+
+title "Диаграмма микросервиса "Управление пользователями""
+
+Container(web, "Веб-интерфейс", "JavaScript, React")
+Container(mobile, "Мобильное приложение", "Swift / Kotlin")
+System_Boundary(common, "") {
+    Component(kafka_component, "Kafka")
+    System_Boundary(c1, "Микросервис домов и модулей") {
+        Component(house_controller, "Контроллер домов", "Java, Spring")
+        Component(house_service, "Сервис домов", "Java, Spring")
+        Component(module_controller, "Контроллер модулей", "Java, Spring")
+        Component(module_service, "Сервис модулей", "Java, Spring")
+        ContainerDb(house_database, "House Database", "PostgreSQL")
+    }
+    System_Boundary(c2, "Микросервис сценариев") {
+        Component(scenario_controller, "Контроллер сценариев", "Java, Spring")
+        Component(scenario_service, "Сервис сценариев", "Java, Spring")
+        Component(scenario_scheduler, "Расписание сценариев", "Java, Spring")
+        ContainerDb(scenario_database, "Scenario Database", "PostgreSQL")
+    }
+    System_Boundary(c3, "Микросервис логирования сценариев") {
+        Component(scenario_logger, "Логирование сценариев", "Java, Spring")
+        ContainerDb(log_database, "Logs Database", "Clickhouse")
+    }
+    System_Boundary(module_microservice, "Микросервис управления модулями") {
+        Component(module_management_controller, "Контроллер модулей", "Java, Spring")
+        Component(module_management_service, "Сервис модулей", "Java, Spring")
+    }
+}
+Container(smart_house_module, "Модуль умного дома", "")
+
+Rel(house_controller, house_service, "Использует")
+Rel(house_service, house_database, "Reads/Writes")
+Rel(module_controller, module_service, "Использует")
+Rel(module_service, house_database, "Reads/Writes")
+Rel(scenario_logger, log_database, "Reads/Writes")
+
+Rel(scenario_controller, scenario_service, "Использует")
+Rel(scenario_controller, scenario_scheduler, "Использует")
+Rel(scenario_service, kafka_component, "Writes")
+Rel(kafka_component, scenario_logger, "Reads")
+Rel(scenario_service, scenario_database, "Reads/Writes")
+Rel(scenario_scheduler, scenario_database, "Reads/Writes")
+
+Rel(scenario_scheduler, module_management_controller, "Использует")
+Rel(module_management_controller, module_management_service, "Использует")
+Rel(module_management_service, smart_house_module, "API")
+
+Rel_D(web, house_controller, "API")
+Rel_D(web, module_controller, "API")
+Rel_D(web, scenario_controller, "API")
+Rel_D(mobile, house_controller, "API")
+Rel_D(mobile, module_controller, "API")
+Rel_D(mobile, scenario_controller, "API")
+
+@enduml

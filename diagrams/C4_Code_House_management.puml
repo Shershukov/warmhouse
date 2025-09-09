@@ -1,0 +1,77 @@
+@startuml
+title Классы микросервиса "Дома и модули"
+
+class HouseController {
+  +getHouse(id: Long): ResponseEntity<HouseDto>
+  +createHouse(houseDto: HouseDto): ResponseEntity<Void>
+  +updateHouse(id: Long, houseDto: HouseDto): ResponseEntity<Void>
+  +deleteHouse(id: Long): ResponseEntity<Void>
+}
+
+class ModuleController {
+  +getModule(id: Long): ResponseEntity<ModuleDto>
+  +createModule(moduleDto: ModuleDto): ResponseEntity<Long>
+  +updateModule(id: Long, moduleDto: ModuleDto): ResponseEntity<Void>
+  +deleteModule(id: Long): ResponseEntity<Void>
+  +switchModule(id: Long, switchValue SwitchValue): SwitchResultDto
+}
+
+class HouseService {
+  -houseRepository: HouseRepository
+  -moduleService: ModuleService
+  +findHouseById(id: Long): House
+  +createHouse(house: House): House
+  +updateHouse(house: House): House
+  +deleteHouse(id: Long): void
+}
+
+class House {
+  -id: Long
+  -name: String
+  -address: String
+  -modules: List<Module>
+}
+
+class HouseRepository {
+  +findById(id: Long): Optional<House>
+  +save(house: House): House
+  +deleteById(id: Long): void
+}
+
+class Module {
+  -id: Long
+  -name: String
+  -serialNumber: String
+  -type: String
+  -status: String
+  -relayId: String
+  -sensorId: String
+}
+
+class ModuleService {
+  -moduleRepository: ModuleRepository
+  +createModule(moduleDto: ModuleDto): Long
+  +updateModule(moduleDto: ModuleDto): Long
+  +findModuleById(id: Long): Module
+  +deleteModule(id: Long): void
+  +getSensorValue(sensorId: Long): SensorValueModel
+  +switchModule(id: Long, switchValue SwitchValue): SwitchResultDto
+}
+
+class ModuleRepository {
+  +findById(id: Long): Optional<Module>
+  +save(module: Module): Module
+  +deleteById(id: Long): void
+}
+
+HouseController --> HouseService : использует
+ModuleController --> ModuleService : использует
+HouseService --> HouseRepository : использует
+HouseService --> ModuleService : использует
+House "1" *-- "0..*" Module : содержит
+HouseRepository --> House : JPA Entity
+ModuleService --> ModuleRepository : использует
+ModuleRepository --> Module : JPA Entity
+
+
+@enduml
